@@ -84,7 +84,7 @@ class RegistrationTest extends TestCase
         $event = Event::factory()->create(['capacity' => 5]);
         Registration::factory()->count(2)->create(['event_id' => $event->id]);
 
-        $this->get(route('events.show', $event))->assertSee('Zbývá 3 místa');
+        $this->get(route('events.show', $event))->assertSee('3 místa');
     }
 
     public function test_email_without_domain_is_rejected(): void

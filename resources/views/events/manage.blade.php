@@ -2,9 +2,12 @@
 @extends('layouts.app')
 @section('title', 'Správa akcí')
 @section('content')
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-        <h1>Správa akcí</h1>
-        <a class="btn" href="{{ route('events.create') }}">+ Nová akce</a>
+    <div class="head-row">
+        <div class="page-head" style="margin:0">
+            <p class="eyebrow">Správa</p>
+            <h1 style="margin:0">Všechny akce</h1>
+        </div>
+        <a class="btn" href="{{ route('events.create') }}">Nová akce</a>
     </div>
 
     @if ($events->isEmpty())
@@ -21,15 +24,18 @@
                         <td>{{ $event->starts_at->format('j. n. Y H:i') }}</td>
                         <td>{{ $event->registrations_count }} / {{ $event->capacity }}</td>
                         <td>
-                            @if ($event->published) <span class="badge ok">Publikováno</span>
-                            @else <span class="badge draft">Koncept</span> @endif
+                            @if ($event->published) <span class="status ok">Publikováno</span>
+                            @else <span class="status draft">Koncept</span> @endif
                         </td>
-                        <td class="actions">
-                            <a class="btn secondary" href="{{ route('events.edit', $event) }}">Upravit</a>
-                            <form method="POST" action="{{ route('events.destroy', $event) }}" onsubmit="return confirm('Opravdu smazat akci včetně registrací?')">
-                                @csrf @method('DELETE')
-                                <button class="btn danger" type="submit">Smazat</button>
-                            </form>
+                        <td>
+                            <div class="actions">
+                                <a class="btn ghost small" href="{{ route('events.edit', $event) }}">Upravit</a>
+                                {{-- DELETE se v HTML formuláři simuluje přes @method('DELETE') --}}
+                                <form method="POST" action="{{ route('events.destroy', $event) }}" onsubmit="return confirm('Opravdu smazat akci včetně registrací?')">
+                                    @csrf @method('DELETE')
+                                    <button class="btn danger small" type="submit">Smazat</button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                 @endforeach
