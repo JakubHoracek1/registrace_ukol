@@ -46,18 +46,18 @@ class Event extends Model
 
     /**
      * Scope filtru: podle měsíce (formát YYYY-MM z <input type="month">) a části názvu místa.
-     * Nevalidní měsíc nebo prázdné místo se ignoruje.
+     * Prázdné hodnoty se ignorují.
      */
-    public function scopeFilter(Builder $query, ?string $month, ?string $location): Builder
+    public function scopeFilter(Builder $query, $month, $location): Builder
     {
-        if ($month && preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $month)) {
-            // První a poslední okamžik vybraného měsíce
-            $start = Carbon::createFromFormat('Y-m-d', $month.'-01')->startOfMonth();
+        if ($month) {
+            // $month je např. "2027-02" -> od 1. dne měsíce do jeho posledního dne
+            $start = Carbon::parse($month.'-01')->startOfMonth();
             $query->whereBetween('starts_at', [$start, $start->copy()->endOfMonth()]);
         }
 
-        if ($location !== null && trim($location) !== '') {
-            $query->where('location', 'like', '%'.trim($location).'%');
+        if ($location) {
+            $query->where('location', 'like', '%'.$location.'%');
         }
 
         return $query;

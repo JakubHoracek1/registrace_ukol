@@ -6,7 +6,6 @@
     // registrations_count přichází z withCount() v kontroleru (bez dalšího dotazu); jinak dopočítáme
     $taken = $event->registrations_count ?? $event->registrations()->count();
     $remaining = max(0, $event->capacity - $taken);
-    $percent = $event->capacity > 0 ? min(100, round($taken / $event->capacity * 100)) : 0;
     $date = $event->starts_at->copy()->locale('cs');
 @endphp
 
@@ -30,7 +29,6 @@
         @else
             <span class="status ok">Zbývá {{ $remaining }} z {{ $event->capacity }}</span>
         @endif
-        <div class="bar" title="Obsazenost {{ $percent }} %"><i style="width: {{ $percent }}%"></i></div>
         <a class="btn ghost small" href="{{ route('events.show', $event) }}">{{ $remaining === 0 ? 'Detail' : 'Registrovat' }}</a>
     </div>
 </article>

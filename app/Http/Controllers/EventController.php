@@ -15,12 +15,11 @@ use Illuminate\View\View;
 class EventController extends Controller
 {
     /** Veřejný seznam publikovaných budoucích akcí s filtrem měsíce a místa. */
-    public function index(Request $request): View
+    public function index(Request $request)
     {
+        // Hodnoty z filtru ve formuláři (parametry v URL)
         $month = $request->query('month');
         $location = $request->query('location');
-        $month = is_string($month) ? $month : null;
-        $location = is_string($location) ? $location : null;
 
         $events = Event::publicUpcoming()
             ->filter($month, $location)
@@ -72,17 +71,9 @@ class EventController extends Controller
         return view('events.edit', compact('event'));
     }
 
-    /** Úprava akce. Kapacitu nelze snížit pod počet existujících registrací. */
+    /** Uložení úprav akce. */
     public function update(EventRequest $request, Event $event): RedirectResponse
     {
-        $count = $event->registrations()->count();
-
-        if ($request->integer('capacity') < $count) {
-            return back()->withInput()->withErrors([
-                'capacity' => "Kapacita nesmí být menší než počet stávajících registrací ($count).",
-            ]);
-        }
-
         $event->update($request->validated());
 
         return redirect()->route('events.manage')->with('status', 'Akce byla upravena.');
